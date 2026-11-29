@@ -1,4 +1,5 @@
 import org.openqa.selenium.By;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -41,6 +42,18 @@ public class BasePage {
 
     public void goBack() {
         driver.navigate().back();
+    }
+
+    public void refreshPage() {
+        driver.navigate().refresh();
+    }
+
+    public void setViewportSize(int width, int height) {
+        driver.manage().window().setSize(new Dimension(width, height));
+    }
+
+    public void resetViewportSize() {
+        driver.manage().window().maximize();
     }
 
     void highlight(WebElement element) {

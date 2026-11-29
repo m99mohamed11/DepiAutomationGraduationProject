@@ -1,106 +1,105 @@
+
+
+import dataProviders.LoginDataProvider;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
+import utils.ConfigReader;
+import utils.TestConstants;
 
 public class LoginTest extends BaseTest {
 
-    String INVENTORY_URL = "https://www.saucedemo.com/inventory.html";
-    String INVALID_CREDENTIALS_MSG =
-            "Epic sadface: Username and password do not match any user in this service";
-    String PASSWORD = "secret_sauce";
+    private static final String INVENTORY_URL = ConfigReader.get("inventory.url");
+    private static final String VALID_USER = ConfigReader.get("valid.username");
+    private static final String VALID_PASS = ConfigReader.get("valid.password");
 
-    LoginPage login;
-
-    @BeforeMethod
-    public void initPage() {
-        login = new LoginPage(driver);
-    }
-
-    @DataProvider(name = "validUsers")
-    public Object[][] validUsers() {
-        return new Object[][] {
-                {"TC-Login-01", "standard_user"},
-                {"TC-Login-09", "problem_user"},
-                {"TC-Login-11", "error_user"},
-                {"TC-Login-12", "visual_user"}
-        };
-    }
-
-    @Test(description = "TC-Login-01 - Verify login with valid credentials | "
-            + "TC-Login-09 - Verify login with problem_user | "
-            + "TC-Login-11 - Verify login with error_user | "
-            + "TC-Login-12 - Verify login with visual_user",
-            dataProvider = "validUsers")
-    public void loginWithValidUsers(String tcId, String user) {
-        login.login(user, PASSWORD);
+    @Test(priority = 1,
+            description = "TC-Login-01 - Verify login with valid credentials")
+    @Severity(SeverityLevel.CRITICAL)
+    public void validLogin() {
+        login.login(VALID_USER, VALID_PASS);
         Assert.assertEquals(login.getCurrentUrl(), INVENTORY_URL);
     }
 
-    @DataProvider(name = "invalidCredentials")
-    public Object[][] invalidCredentials() {
-        return new Object[][] {
-                {"TC-Login-02", "wrong_user", PASSWORD},
-                {"TC-Login-03", "standard_user", "wrong_sauce"},
-                {"TC-Login-04", "wrong_user", "wrong_sauce"},
-                {"TC-Login-21", "STANDARD_USERS", "SECRET_SAUCE"},
-                {"TC-Login-24", "' OR '1'='1", "' OR '1'='1"}
-        };
-    }
-
-    @Test(description = "TC-Login-02 - Verify login with invalid username and valid password | "
-            + "TC-Login-03 - Verify login with valid username and invalid password | "
-            + "TC-Login-04 - Verify login with invalid credential | "
-            + "TC-Login-21 - Verify that Username and password are case-sensitive | "
-            + "TC-Login-24 - Verify that the login form safely handles SQL injection payloads "
-            + "and special characters without exposing system errors",
-            dataProvider = "invalidCredentials")
+    @Test(priority = 2,
+            description = "TC-Login-02 - Verify login with invalid username and valid password | "
+                    + "TC-Login-03 - Verify login with valid username and invalid password | "
+                    + "TC-Login-04 - Verify login with invalid credential | "
+                    + "TC-Login-21 - Verify that Username and password are case-sensitive | "
+                    + "TC-Login-24 - Verify that the login form safely handles SQL injection payloads "
+                    + "and special characters without exposing system errors",
+            dataProvider = "invalidCredentials",
+            dataProviderClass = LoginDataProvider.class)
+    @Severity(SeverityLevel.CRITICAL)
     public void loginWithInvalidCredentials(String tcId, String user, String pass) {
         login.login(user, pass);
-        Assert.assertEquals(login.getErrorMessage(), INVALID_CREDENTIALS_MSG);
+        Assert.assertEquals(login.getErrorMessage(), TestConstants.INVALID_CREDENTIALS_MSG);
     }
 
-    @Test(description = "TC-Login-05 - Verify login with locked out user")
+    @Test(priority = 3,
+            description = "TC-Login-05 - Verify login with locked out user")
+    @Severity(SeverityLevel.CRITICAL)
     public void lockedOutUser() {
-        login.login("locked_out_user", PASSWORD);
-        Assert.assertEquals(login.getErrorMessage(),
-                "Epic sadface: Sorry, this user has been locked out.");
+        login.login("locked_out_user", VALID_PASS);
+        Assert.assertEquals(login.getErrorMessage(), TestConstants.LOCKED_OUT_MSG);
     }
 
-    @Test(description = "TC-Login-06 - Verify that the password is masked")
+    @Test(priority = 4,
+            description = "TC-Login-06 - Verify that the password is masked")
+    @Severity(SeverityLevel.CRITICAL)
     public void passwordIsMasked() {
-        login.typePassword(PASSWORD);
-        Assert.assertEquals(login.getPasswordFieldType(), "password");
+        login.typePassword(VALID_PASS);
+        Assert.assertEquals(login.getPasswordFieldType(), TestConstants.PASSWORD_INPUT_TYPE);
     }
 
-    @Test(description = "TC-Login-07 - Verify that placeholder texts Username and Password are clearly visible")
+    @Test(priority = 5,
+            description = "TC-Login-07 - Verify that placeholder texts Username and Password are clearly visible")
+    @Severity(SeverityLevel.MINOR)
     public void placeholdersAreVisible() {
         SoftAssert soft = new SoftAssert();
-        soft.assertEquals(login.getUsernamePlaceholder(), "Username");
-        soft.assertEquals(login.getPasswordPlaceholder(), "Password");
+        soft.assertEquals(login.getUsernamePlaceholder(), TestConstants.USERNAME_PLACEHOLDER);
+        soft.assertEquals(login.getPasswordPlaceholder(), TestConstants.PASSWORD_PLACEHOLDER);
         soft.assertAll();
     }
 
-    @Test(description = "TC-Login-08 - Verify login with empty field")
+    @Test(priority = 6,
+            description = "TC-Login-08 - Verify login with empty field")
+    @Severity(SeverityLevel.MINOR)
     public void emptyFields() {
         login.clickLogin();
-        Assert.assertEquals(login.getErrorMessage(),
-                "you must enter username and password");
+        Assert.assertEquals(login.getErrorMessage(), TestConstants.EMPTY_FIELDS_MSG);
     }
 
-    @Test(description = "TC-Login-22 - Verify that the user cannot navigate back to the login page "
-            + "using the browser back arrow after a successful login")
+    @Test(priority = 7,
+            description = "TC-Login-09 - Verify login with problem_user | "
+                    + "TC-Login-11 - Verify login with error_user | "
+                    + "TC-Login-12 - Verify login with visual_user",
+            dataProvider = "otherValidUsers",
+            dataProviderClass = LoginDataProvider.class)
+    @Severity(SeverityLevel.NORMAL)
+    public void loginWithOtherValidUsers(String tcId, String user) {
+        login.login(user, VALID_PASS);
+        Assert.assertEquals(login.getCurrentUrl(), INVENTORY_URL);
+    }
+
+    @Test(priority = 8,
+            description = "TC-Login-22 - Verify that the user cannot navigate back to the login page "
+                    + "using the browser back arrow after a successful login")
+    @Severity(SeverityLevel.NORMAL)
     public void backButtonAfterLogin() {
-        login.login("standard_user", PASSWORD);
+        login.login(VALID_USER, VALID_PASS);
         login.goBack();
         Assert.assertEquals(login.getCurrentUrl(), INVENTORY_URL);
     }
 
-    @Test(description = "TC-Login-25 - Verify login by pressing the Enter key")
+    @Test(priority = 9,
+            description = "TC-Login-25 - Verify login by pressing the Enter key")
+    @Severity(SeverityLevel.NORMAL)
     public void loginWithEnterKey() {
-        login.typeUsername("standard_user");
-        login.typePassword(PASSWORD);
+        login.typeUsername(VALID_USER);
+        login.typePassword(VALID_PASS);
         login.pressEnter();
         Assert.assertEquals(login.getCurrentUrl(), INVENTORY_URL);
     }
