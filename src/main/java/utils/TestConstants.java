@@ -2,9 +2,6 @@ package utils;
 
 public final class TestConstants {
 
-    private TestConstants() {
-        // Prevent instantiation
-    }
 
     // Login constants
     public static final String INVALID_CREDENTIALS_MSG =
@@ -27,8 +24,15 @@ public final class TestConstants {
     public static final String PERFORMANCE_USER = ConfigReader.get("performance.username");
     public static final String VISUAL_USER = ConfigReader.get("visual.username");
 
-    // Inventory constants
+    // Navigation & Page URL parts
+    public static final String INVENTORY_ITEM_URL_PART = "inventory-item.html";
+    public static final String CART_URL_PART = "cart.html";
+    public static final String CHECKOUT_STEP_ONE_URL_PART = "checkout-step-one.html";
+
+    // Inventory & Cart constants
     public static final String BACKPACK_NAME = "Sauce Labs Backpack";
+    public static final String BIKE_LIGHT_NAME = "Sauce Labs Bike Light";
+    public static final String DEFAULT_ITEM_QUANTITY = "1";
     public static final int EXPECTED_PRODUCTS_COUNT = 6;
     public static final String ABOUT_URL_PART = "saucelabs.com";
     public static final String EXPECTED_FOOTER_COPYRIGHT =

@@ -3,41 +3,79 @@ import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
+import java.util.List;
 
 public class BasePage {
 
-    WebDriver driver;
+    protected WebDriver driver;
+    protected WebDriverWait wait;
 
     public BasePage(WebDriver driver) {
         this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
-    WebElement find(By locator) {
+    protected WebElement find(By locator) {
         return driver.findElement(locator);
     }
 
-    void type(By locator, String text) {
-        find(locator).sendKeys(text);
+    protected List<WebElement> findAll(By locator) {
+        return driver.findElements(locator);
     }
 
-    void click(By locator) {
-        find(locator).click();
+    protected int getCount(By locator) {
+        return findAll(locator).size();
     }
 
-    String getText(By locator) {
-        WebElement element = find(locator);
+    protected boolean isElementDisplayed(By locator) {
+        try {
+            wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(locator));
+            List<WebElement> elements = findAll(locator);
+            return !elements.isEmpty() && find(locator).isDisplayed();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    protected boolean isElementEnabled(By locator) {
+        List<WebElement> elements = findAll(locator);
+        return !elements.isEmpty() && find(locator).isEnabled();
+    }
+
+    protected void type(By locator, String text) {
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        highlight(element);
+        element.sendKeys(text);
+    }
+
+    protected void click(By locator) {
+        WebElement element = wait.until(ExpectedConditions.elementToBeClickable(locator));
+        highlight(element);
+        element.click();
+    }
+
+    protected String getText(By locator) {
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
         highlight(element);
         return element.getText();
     }
 
-    String getAttribute(By locator, String attribute) {
-        WebElement element = find(locator);
+    protected String getAttribute(By locator, String attribute) {
+        WebElement element = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
         highlight(element);
         return element.getAttribute(attribute);
     }
 
     public String getCurrentUrl() {
         return driver.getCurrentUrl();
+    }
+
+    public void navigateTo(String url) {
+        driver.navigate().to(url);
     }
 
     public void goBack() {
@@ -56,7 +94,7 @@ public class BasePage {
         driver.manage().window().maximize();
     }
 
-    void highlight(WebElement element) {
+    protected void highlight(WebElement element) {
         ((JavascriptExecutor) driver).executeScript(
                 "arguments[0].style.border='3px solid red'", element);
     }

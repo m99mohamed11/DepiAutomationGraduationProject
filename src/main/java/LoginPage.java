@@ -4,10 +4,11 @@ import org.openqa.selenium.WebDriver;
 
 public class LoginPage extends BasePage {
 
-    private By userNameLocator = By.id("user-name");
-    private By passwordLocator = By.id("password");
-    private By loginButtonLocator = By.id("login-button");
-    private By errorMessageLocator = By.cssSelector("h3[data-test='error']");
+    // Locators
+    private final By usernameInput = By.id("user-name");
+    private final By passwordInput = By.id("password");
+    private final By loginButton = By.id("login-button");
+    private final By errorMessageContainer = By.cssSelector("[data-test='error']");
 
     public LoginPage(WebDriver driver) {
         super(driver);
@@ -15,15 +16,19 @@ public class LoginPage extends BasePage {
 
     // Actions
     public void typeUsername(String username) {
-        type(userNameLocator, username);
+        type(usernameInput, username);
     }
 
     public void typePassword(String password) {
-        type(passwordLocator, password);
+        type(passwordInput, password);
     }
 
     public void clickLogin() {
-        click(loginButtonLocator);
+        click(loginButton);
+    }
+
+    public void pressEnter() {
+        find(passwordInput).sendKeys(Keys.ENTER);
     }
 
     public void login(String username, String password) {
@@ -32,24 +37,20 @@ public class LoginPage extends BasePage {
         clickLogin();
     }
 
-    public void pressEnter() {
-        find(passwordLocator).sendKeys(Keys.ENTER);
-    }
-
-    // Getters
+    // Getters & State Checks
     public String getErrorMessage() {
-        return getText(errorMessageLocator);
+        return getText(errorMessageContainer).trim();
     }
 
     public String getPasswordFieldType() {
-        return getAttribute(passwordLocator, "type");
+        return getAttribute(passwordInput, "type");
     }
 
     public String getUsernamePlaceholder() {
-        return getAttribute(userNameLocator, "placeholder");
+        return getAttribute(usernameInput, "placeholder");
     }
 
     public String getPasswordPlaceholder() {
-        return getAttribute(passwordLocator, "placeholder");
+        return getAttribute(passwordInput, "placeholder");
     }
 }

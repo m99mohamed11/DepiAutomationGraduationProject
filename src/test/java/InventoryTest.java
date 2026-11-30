@@ -1,28 +1,20 @@
+import dataProviders.InventoryDataProvider;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import utils.TestConstants;
-import dataProviders.InventoryDataProvider;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 public class InventoryTest extends BaseTest {
 
-    private InventoryPage inventoryPage;
-
     @BeforeMethod
-    public void loginToInventory() {
-        login.login(TestConstants.VALID_USER, TestConstants.VALID_PASS);
-        inventoryPage = new InventoryPage(driver);
-    }
-
-
-    private void loginAsUser(String username) {
-        driver.navigate().to(TestConstants.BASE_URL);
-        login.login(username, TestConstants.VALID_PASS);
+    public void setUpInventoryTest() {
+        loginAsValidUser();
     }
 
     private <T extends Comparable<? super T>> void assertSortedOrder(
@@ -36,13 +28,18 @@ public class InventoryTest extends BaseTest {
         Assert.assertEquals(actual, expected, "Sorting mismatch in " + tcId);
     }
 
+    private void assertInventoryLoadedWithExpectedCount(String message) {
+        Assert.assertTrue(inventoryPage.isInventoryDisplayed(), message);
+        Assert.assertEquals(inventoryPage.getProductsCount(), TestConstants.EXPECTED_PRODUCTS_COUNT, message);
+    }
+
+    // --- Layout, Products & Cart ---
 
     @Test(priority = 1,
             description = "TC_INV_001 - Verify Inventory page layout is displayed correctly and contains 6 products")
     @Severity(SeverityLevel.CRITICAL)
     public void verifyInventoryLayoutAndProductsCount() {
-        Assert.assertTrue(inventoryPage.isInventoryDisplayed());
-        Assert.assertEquals(inventoryPage.getProductsCount(), TestConstants.EXPECTED_PRODUCTS_COUNT);
+        assertInventoryLoadedWithExpectedCount("Inventory page or product count mismatch");
     }
 
     @Test(priority = 2,
@@ -94,8 +91,8 @@ public class InventoryTest extends BaseTest {
             description = "TC_INV_006 - Verify clicking a product title opens the product details page")
     @Severity(SeverityLevel.NORMAL)
     public void openProductDetailsByTitle() {
-        inventoryPage.clickProductTitle(TestConstants.BACKPACK_NAME);
-        Assert.assertTrue(inventoryPage.getCurrentUrl().contains("inventory-item.html"));
+        inventoryPage.openProductDetailsByTitle(TestConstants.BACKPACK_NAME);
+        Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.INVENTORY_ITEM_URL_PART));
     }
 
     @Test(priority = 6,
@@ -103,7 +100,7 @@ public class InventoryTest extends BaseTest {
     @Severity(SeverityLevel.MINOR)
     public void openProductDetailsByImage() {
         inventoryPage.clickProductImageByIndex(0);
-        Assert.assertTrue(inventoryPage.getCurrentUrl().contains("inventory-item.html"));
+        Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.INVENTORY_ITEM_URL_PART));
     }
 
     @Test(priority = 7,
@@ -111,7 +108,7 @@ public class InventoryTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void navigateToCartPage() {
         inventoryPage.openCart();
-        Assert.assertTrue(inventoryPage.getCurrentUrl().contains("cart.html"));
+        Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.CART_URL_PART));
     }
 
     @Test(priority = 8,
@@ -138,12 +135,10 @@ public class InventoryTest extends BaseTest {
             description = "TC_INV_040 - Verify adding multiple products updates the cart badge count correctly")
     @Severity(SeverityLevel.NORMAL)
     public void addMultipleProductsUpdatesBadge() {
-        inventoryPage.addProductToCartByName("Sauce Labs Backpack");
-        inventoryPage.addProductToCartByName("Sauce Labs Bike Light");
+        inventoryPage.addProductToCartByName(TestConstants.BACKPACK_NAME);
+        inventoryPage.addProductToCartByName(TestConstants.BIKE_LIGHT_NAME);
         Assert.assertEquals(inventoryPage.getCartBadgeCount(), 2);
     }
-
-    // --- Sidebar & Navigation ---
 
     @Test(priority = 11,
             description = "TC_INV_009 - Verify the sidebar menu can be opened and closed successfully")
@@ -189,12 +184,20 @@ public class InventoryTest extends BaseTest {
         Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.ABOUT_URL_PART));
     }
 
+    // --- Footer ---
 
     @Test(priority = 15,
             description = "TC_INV_105 - Verify footer section is displayed on the Inventory page")
     @Severity(SeverityLevel.MINOR)
     public void verifyFooterDisplayed() {
         Assert.assertTrue(inventoryPage.isFooterDisplayed());
+    }
+
+    @Test(priority = 16,
+            description = "TC_INV_107 - Verify Twitter/X, Facebook, and LinkedIn social media icons are displayed in the footer")
+    @Severity(SeverityLevel.MINOR)
+    public void verifySocialMediaIconsInFooter() {
+        Assert.assertTrue(inventoryPage.areSocialIconsDisplayed());
     }
 
     @Test(priority = 17,
@@ -204,41 +207,42 @@ public class InventoryTest extends BaseTest {
         Assert.assertEquals(inventoryPage.getFooterCopyrightText(), TestConstants.EXPECTED_FOOTER_COPYRIGHT);
     }
 
+    // --- Multi-user & Viewport Scenarios ---
+
     @Test(priority = 18,
             description = "TC_INV_042 (Problem User) - Verify sidebar menu opens and closes correctly for problem_user")
     @Severity(SeverityLevel.NORMAL)
     public void sidebarForProblemUser() {
-        loginAsUser(TestConstants.PROBLEM_USER);
-        InventoryPage problemInventory = new InventoryPage(driver);
+        loginAs(TestConstants.PROBLEM_USER, TestConstants.VALID_PASS);
+        inventoryPage.openSidebarMenu();
+        Assert.assertFalse(inventoryPage.isSidebarHidden());
 
-        problemInventory.openSidebarMenu();
-        Assert.assertFalse(problemInventory.isSidebarHidden());
-        problemInventory.closeSidebarMenu();
-        Assert.assertTrue(problemInventory.isSidebarHidden());
+        inventoryPage.closeSidebarMenu();
+        Assert.assertTrue(inventoryPage.isSidebarHidden());
     }
 
     @Test(priority = 19,
             description = "TC_INV_023 - Verify product images for problem_user")
     @Severity(SeverityLevel.NORMAL)
     public void verifyProductImagesForProblemUser() {
-        loginAsUser(TestConstants.PROBLEM_USER);
-        InventoryPage problemInventory = new InventoryPage(driver);
+        loginAs(TestConstants.PROBLEM_USER, TestConstants.VALID_PASS);
+        List<String> srcs = inventoryPage.getProductImageSrcs();
 
-        List<String> srcs = problemInventory.getProductImageSrcs();
-        Assert.assertEquals(srcs.size(), TestConstants.EXPECTED_PRODUCTS_COUNT);
-        long distinctCount = srcs.stream().distinct().count();
-        Assert.assertEquals(distinctCount, 1);
+        Assert.assertEquals(srcs.size(), TestConstants.EXPECTED_PRODUCTS_COUNT, "Product images count mismatch");
+
+        for (String src : srcs) {
+            Assert.assertNotNull(src, "Image src is null");
+            Assert.assertFalse(src.isBlank(), "Image src is blank");
+            Assert.assertFalse(src.contains("404"), "Product image is broken/404: " + src);
+        }
     }
 
     @Test(priority = 20,
             description = "TC_INV_043 - Verify Inventory page loads for performance_glitch_user")
     @Severity(SeverityLevel.NORMAL)
     public void verifyInventoryLoadsForPerformanceGlitchUser() {
-        loginAsUser(TestConstants.PERFORMANCE_USER);
-        InventoryPage perfInventory = new InventoryPage(driver);
-
-        Assert.assertTrue(perfInventory.isInventoryDisplayed());
-        Assert.assertEquals(perfInventory.getProductsCount(), TestConstants.EXPECTED_PRODUCTS_COUNT);
+        loginAs(TestConstants.PERFORMANCE_USER, TestConstants.VALID_PASS);
+        assertInventoryLoadedWithExpectedCount("Failed to load Inventory for performance_glitch_user");
     }
 
     @Test(priority = 21,
@@ -247,11 +251,8 @@ public class InventoryTest extends BaseTest {
             description = "TC_INV_063 & TC_INV_102 - Verify Inventory page loads and displays 6 products for error_user and visual_user")
     @Severity(SeverityLevel.NORMAL)
     public void verifyInventoryForSpecialUsers(String tcId, String username) {
-        loginAsUser(username);
-        InventoryPage userInventory = new InventoryPage(driver);
-
-        Assert.assertTrue(userInventory.isInventoryDisplayed(), "Failed in " + tcId);
-        Assert.assertEquals(userInventory.getProductsCount(), TestConstants.EXPECTED_PRODUCTS_COUNT, "Failed in " + tcId);
+        loginAs(username, TestConstants.VALID_PASS);
+        assertInventoryLoadedWithExpectedCount("Failed in " + tcId);
     }
 
     @Test(priority = 22,
@@ -259,20 +260,25 @@ public class InventoryTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyMobileViewport375x667() {
         inventoryPage.setViewportSize(375, 667);
-        Assert.assertTrue(inventoryPage.isInventoryDisplayed());
-        Assert.assertEquals(inventoryPage.getProductsCount(), TestConstants.EXPECTED_PRODUCTS_COUNT);
+        assertInventoryLoadedWithExpectedCount("Failed in mobile viewport 375x667");
     }
 
+    @Test(priority = 23,
+            description = "TC_INV_038 (Problem User) - Verify cart items persist after page refresh for problem_user")
+    @Severity(SeverityLevel.NORMAL)
+    public void verifyCartPersistAfterRefreshForProblemUser() {
+        loginAs(TestConstants.PROBLEM_USER, TestConstants.VALID_PASS);
+        inventoryPage.addProductToCartByName(TestConstants.BACKPACK_NAME);
+        inventoryPage.refreshPage();
+        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 1);
+    }
 
     @Test(priority = 24,
             description = "TC_INV_102 - Verify mobile layout displays correctly for visual_user with all products visible")
     @Severity(SeverityLevel.NORMAL)
     public void verifyMobileLayoutForVisualUser() {
         inventoryPage.setViewportSize(375, 667);
-        loginAsUser(TestConstants.VISUAL_USER);
-        InventoryPage visualInventory = new InventoryPage(driver);
-
-        Assert.assertTrue(visualInventory.isInventoryDisplayed());
-        Assert.assertEquals(visualInventory.getProductsCount(), TestConstants.EXPECTED_PRODUCTS_COUNT);
+        loginAs(TestConstants.VISUAL_USER, TestConstants.VALID_PASS);
+        assertInventoryLoadedWithExpectedCount("Failed in mobile layout for visual_user");
     }
 }
