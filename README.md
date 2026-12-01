@@ -47,35 +47,40 @@ Design Pattern: Page Object Model (POM) with Data-Driven Testing (@DataProvider)
 Manual Test Management: Excel / Google Sheets
 
 📂 Project Structure
-
 DepiAutomationGraduationProject/
 ├── .idea/
 ├── .mvn/
 ├── src/
 │   ├── main/
 │   │   └── java/
-│   │       ├── utils/
-│   │       │   ├── ConfigReader.java
-│   │       │   ├── ScreenshotUtils.java
-│   │       │   ├── TestConstants.java
-│   │       │   └── WaitUtils.java
-│   │       ├── BasePage.java
-│   │       ├── CartPage.java
-│   │       ├── InventoryPage.java
-│   │       └── LoginPage.java
+│   │       └── utils/
+│   │           ├── ConfigReader.java
+│   │           ├── ScreenshotUtils.java
+│   │           ├── TestConstants.java
+│   │           └── WaitUtils.java
+│   │
 │   └── test/
 │       ├── java/
+│       │   ├── pages/
+│       │   │   ├── BasePage.java
+│       │   │   ├── CartPage.java
+│       │   │   ├── InventoryPage.java
+│       │   │   └── LoginPage.java
+│       │   │
 │       │   ├── dataProviders/
 │       │   │   ├── InventoryDataProvider.java
 │       │   │   └── LoginDataProvider.java
-│       │   ├── BaseTest.java
-│       │   ├── CartTest.java
-│       │   ├── InventoryTest.java
-│       │   └── LoginTest.java
+│       │   │
+│       │   └── tests/
+│       │       ├── BaseTest.java
+│       │       ├── CartTest.java
+│       │       ├── InventoryTest.java
+│       │       └── LoginTest.java
+│       │
 │       └── resources/
 │           └── config.properties
+│
 └── pom.xml
-
 ⚙️ Prerequisites & Setup
 
 Prerequisites
