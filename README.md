@@ -44,17 +44,29 @@ Manual Testing	Excel / Google Sheets
 
 DepiAutomationGraduationProject/
 ├── .idea/
+
 ├── .mvn/
+
 ├── src/
+
 │   ├── main/
+
 │   │   └── java/
+
 │   │       └── utils/
+
 │   │           ├── ConfigReader.java
+
 │   │           ├── ScreenshotUtils.java
+
 │   │           ├── TestConstants.java
+
 │   │           └── WaitUtils.java
+
 │   │
+
 │   └── test/
+
 │       ├── java/
 │       │   ├── pages/
 │       │   │   ├── BasePage.java
