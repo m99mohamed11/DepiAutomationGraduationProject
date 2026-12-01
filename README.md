@@ -49,6 +49,8 @@ Manual Test Management: Excel / Google Sheets
 📂 Project Structure
 
 DepiAutomationGraduationProject/
+├── .idea/
+├── .mvn/
 ├── src/
 │   ├── main/
 │   │   └── java/
@@ -73,7 +75,6 @@ DepiAutomationGraduationProject/
 │       └── resources/
 │           └── config.properties
 └── pom.xml
-
 
 ⚙️ Prerequisites & Setup
 
