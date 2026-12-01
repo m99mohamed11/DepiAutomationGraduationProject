@@ -42,11 +42,7 @@ Manual Testing	Excel / Google Sheets
 
 📂 Project Structure
 
-Project Structure
-project/
-├── src/
-├── test/
-└── pom.xml
+
 
 ⚙️ Prerequisites & Setup
 Prerequisites
