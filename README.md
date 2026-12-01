@@ -42,51 +42,10 @@ Manual Testing	Excel / Google Sheets
 
 📂 Project Structure
 
-DepiAutomationGraduationProject/
-├── .idea/
-
-├── .mvn/
-
+Project Structure
+project/
 ├── src/
-
-│   ├── main/
-
-│   │   └── java/
-
-│   │       └── utils/
-
-│   │           ├── ConfigReader.java
-
-│   │           ├── ScreenshotUtils.java
-
-│   │           ├── TestConstants.java
-
-│   │           └── WaitUtils.java
-
-│   │
-
-│   └── test/
-
-│       ├── java/
-│       │   ├── pages/
-│       │   │   ├── BasePage.java
-│       │   │   ├── CartPage.java
-│       │   │   ├── InventoryPage.java
-│       │   │   └── LoginPage.java
-│       │   │
-│       │   ├── dataProviders/
-│       │   │   ├── InventoryDataProvider.java
-│       │   │   └── LoginDataProvider.java
-│       │   │
-│       │   └── tests/
-│       │       ├── BaseTest.java
-│       │       ├── CartTest.java
-│       │       ├── InventoryTest.java
-│       │       └── LoginTest.java
-│       │
-│       └── resources/
-│           └── config.properties
-│
+├── test/
 └── pom.xml
 
 ⚙️ Prerequisites & Setup
