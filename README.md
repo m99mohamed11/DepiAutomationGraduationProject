@@ -39,7 +39,9 @@ Build Tool	Maven
 Design Pattern	Page Object Model (POM)
 Test Design	Data-Driven Testing (@DataProvider)
 Manual Testing	Excel / Google Sheets
+
 📂 Project Structure
+
 DepiAutomationGraduationProject/
 ├── .idea/
 ├── .mvn/
@@ -74,6 +76,7 @@ DepiAutomationGraduationProject/
 │           └── config.properties
 │
 └── pom.xml
+
 ⚙️ Prerequisites & Setup
 Prerequisites
 Java Development Kit (JDK) 17 or higher
