@@ -331,5 +331,3 @@ Allure	Latest
 👨‍💻 Reham Hesham
 
 👨‍💻 Mai Ramadan
-
-👨‍💻 Mahmoud Ali 🚀
