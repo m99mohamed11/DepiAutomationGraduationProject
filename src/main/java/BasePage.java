@@ -74,10 +74,6 @@ public class BasePage {
         return driver.getCurrentUrl();
     }
 
-    public void navigateTo(String url) {
-        driver.navigate().to(url);
-    }
-
     public void goBack() {
         driver.navigate().back();
     }
@@ -88,10 +84,6 @@ public class BasePage {
 
     public void setViewportSize(int width, int height) {
         driver.manage().window().setSize(new Dimension(width, height));
-    }
-
-    public void resetViewportSize() {
-        driver.manage().window().maximize();
     }
 
     protected void highlight(WebElement element) {

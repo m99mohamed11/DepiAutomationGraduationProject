@@ -26,13 +26,13 @@ public class InventoryPage extends BasePage {
     private final By itemPrices = By.className("inventory_item_price");
     private final By itemImages = By.cssSelector(".inventory_item_img img");
 
-    // Locators - Product Details View
+    //Locators - Product Details View
     private final By detailsTitle = By.className("inventory_details_name");
     private final By detailsPrice = By.className("inventory_details_price");
     private final By detailsAddToCartBtn = By.cssSelector("button[id^='add-to-cart']");
     private final By detailsRemoveBtn = By.cssSelector("button[id^='remove']");
 
-    // Locators - Footer
+    //Locators - Footer
     private final By footer = By.className("footer");
     private final By twitterLink = By.cssSelector(".social_twitter a, .social_x a");
     private final By facebookLink = By.cssSelector(".social_facebook a");

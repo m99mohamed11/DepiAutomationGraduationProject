@@ -4,7 +4,7 @@ import org.openqa.selenium.WebDriver;
 
 public class LoginPage extends BasePage {
 
-    // Locators
+    //Locators
     private final By usernameInput = By.id("user-name");
     private final By passwordInput = By.id("password");
     private final By loginButton = By.id("login-button");
@@ -14,7 +14,7 @@ public class LoginPage extends BasePage {
         super(driver);
     }
 
-    // Actions
+    //Actions
     public void typeUsername(String username) {
         type(usernameInput, username);
     }
@@ -37,7 +37,7 @@ public class LoginPage extends BasePage {
         clickLogin();
     }
 
-    // Getters & State Checks
+    //Getters & State Checks
     public String getErrorMessage() {
         return getText(errorMessageContainer).trim();
     }

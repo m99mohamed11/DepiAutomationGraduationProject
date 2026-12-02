@@ -33,7 +33,7 @@ public class InventoryTest extends BaseTest {
         Assert.assertEquals(inventoryPage.getProductsCount(), TestConstants.EXPECTED_PRODUCTS_COUNT, message);
     }
 
-    // --- Layout, Products & Cart ---
+    //Layout,Products & Cart
 
     @Test(priority = 1,
             description = "TC_INV_001 - Verify Inventory page layout is displayed correctly and contains 6 products")
@@ -184,7 +184,7 @@ public class InventoryTest extends BaseTest {
         Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.ABOUT_URL_PART));
     }
 
-    // --- Footer ---
+    //Footer
 
     @Test(priority = 15,
             description = "TC_INV_105 - Verify footer section is displayed on the Inventory page")
@@ -207,7 +207,7 @@ public class InventoryTest extends BaseTest {
         Assert.assertEquals(inventoryPage.getFooterCopyrightText(), TestConstants.EXPECTED_FOOTER_COPYRIGHT);
     }
 
-    // --- Multi-user & Viewport Scenarios ---
+    // Multi-user & Viewport Scenarios
 
     @Test(priority = 18,
             description = "TC_INV_042 (Problem User) - Verify sidebar menu opens and closes correctly for problem_user")

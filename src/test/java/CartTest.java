@@ -12,7 +12,7 @@ public class CartTest extends BaseTest {
         loginAsValidUser();
     }
 
-    // --- Test Flow Helpers ---
+    //Test Flow Helpers
 
     private void openBackpackDetails() {
         inventoryPage.openProductDetailsByTitle(TestConstants.BACKPACK_NAME);
@@ -25,7 +25,7 @@ public class CartTest extends BaseTest {
         Assert.assertTrue(cartPage.getCurrentUrl().contains(TestConstants.CART_URL_PART));
     }
 
-    // --- Test Cases ---
+    //Test Cases
 
     @Test(priority = 1,
             description = "Verify that the user can add a product in the cart from the product details page")

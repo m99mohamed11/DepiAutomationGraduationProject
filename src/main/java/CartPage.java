@@ -4,7 +4,7 @@ import org.openqa.selenium.WebElement;
 
 public class CartPage extends BasePage {
 
-    // Locators
+    //Locators
     private final By cartItems = By.className("cart_item");
     private final By itemNames = By.className("inventory_item_name");
     private final By itemPrices = By.className("inventory_item_price");
@@ -22,7 +22,7 @@ public class CartPage extends BasePage {
         return productName.toLowerCase().replace(" ", "-");
     }
 
-    // Actions
+    //Actions
     public void removeProductByName(String productName) {
         click(By.id("remove-" + toSlug(productName)));
     }
