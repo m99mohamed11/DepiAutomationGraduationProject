@@ -4,22 +4,16 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.WaitUtils;
 
-import java.time.Duration;
 import java.util.List;
 
 public class BasePage {
 
     protected WebDriver driver;
-    protected WebDriverWait wait;
-    protected WebDriverWait shortWait;
 
     public BasePage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        this.shortWait = new WebDriverWait(driver, Duration.ofSeconds(2));
     }
 
     protected WebElement find(By locator) {
@@ -36,7 +30,7 @@ public class BasePage {
 
     protected boolean isElementDisplayed(By locator) {
         try {
-            wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(locator));
+            WaitUtils.waitForPresenceOfAll(driver, locator);
             List<WebElement> elements = findAll(locator);
             return !elements.isEmpty() && find(locator).isDisplayed();
         } catch (Exception e) {
@@ -46,7 +40,7 @@ public class BasePage {
 
     protected boolean isElementDisplayedQuickly(By locator) {
         try {
-            shortWait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+            WaitUtils.waitForVisibilityQuickly(driver, locator);
             return true;
         } catch (TimeoutException e) {
             return false;
@@ -59,25 +53,25 @@ public class BasePage {
     }
 
     protected void type(By locator, String text) {
-        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        WebElement element = WaitUtils.waitForVisibility(driver, locator);
         highlight(element);
         element.sendKeys(text);
     }
 
     protected void click(By locator) {
-        WebElement element = wait.until(ExpectedConditions.elementToBeClickable(locator));
+        WebElement element = WaitUtils.waitForClickable(driver, locator);
         highlight(element);
         element.click();
     }
 
     protected String getText(By locator) {
-        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        WebElement element = WaitUtils.waitForVisibility(driver, locator);
         highlight(element);
         return element.getText();
     }
 
     protected String getAttribute(By locator, String attribute) {
-        WebElement element = wait.until(ExpectedConditions.presenceOfElementLocated(locator));
+        WebElement element = WaitUtils.waitForPresence(driver, locator);
         highlight(element);
         return element.getAttribute(attribute);
     }
