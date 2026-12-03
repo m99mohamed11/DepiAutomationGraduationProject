@@ -7,7 +7,6 @@ import java.util.List;
 
 public class InventoryPage extends BasePage {
 
-    //Header&Menu Locators
     private final By inventoryContainer = By.id("inventory_container");
     private final By cartLink = By.className("shopping_cart_link");
     private final By cartBadge = By.className("shopping_cart_badge");
@@ -20,19 +19,16 @@ public class InventoryPage extends BasePage {
     private final By logoutLink = By.id("logout_sidebar_link");
     private final By aboutLink = By.id("about_sidebar_link");
 
-    //Products Locators
     private final By inventoryItems = By.className("inventory_item");
     private final By itemNames = By.className("inventory_item_name");
     private final By itemPrices = By.className("inventory_item_price");
     private final By itemImages = By.cssSelector(".inventory_item_img img");
 
-    //Locators - Product Details View
     private final By detailsTitle = By.className("inventory_details_name");
     private final By detailsPrice = By.className("inventory_details_price");
     private final By detailsAddToCartBtn = By.cssSelector("button[id^='add-to-cart']");
     private final By detailsRemoveBtn = By.cssSelector("button[id^='remove']");
 
-    //Locators - Footer
     private final By footer = By.className("footer");
     private final By twitterLink = By.cssSelector(".social_twitter a, .social_x a");
     private final By facebookLink = By.cssSelector(".social_facebook a");
@@ -55,8 +51,12 @@ public class InventoryPage extends BasePage {
         return getCount(inventoryItems);
     }
 
+    public boolean isLoadedWithProducts(int expectedCount) {
+        return isInventoryDisplayed() && getProductsCount() == expectedCount;
+    }
+
     public boolean isCartBadgeDisplayed() {
-        return isElementDisplayed(cartBadge);
+        return isElementDisplayedQuickly(cartBadge);
     }
 
     public int getCartBadgeCount() {
@@ -93,6 +93,11 @@ public class InventoryPage extends BasePage {
 
     public void openCart() {
         click(cartLink);
+    }
+
+    public void addProductAndOpenCart(String productName) {
+        addProductToCartByName(productName);
+        openCart();
     }
 
     public String getDetailsProductTitle() {

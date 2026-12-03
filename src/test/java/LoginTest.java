@@ -1,26 +1,19 @@
-
-
 import dataProviders.LoginDataProvider;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
-import utils.ConfigReader;
 import utils.TestConstants;
 
 public class LoginTest extends BaseTest {
-
-    private static final String INVENTORY_URL = ConfigReader.get("inventory.url");
-    private static final String VALID_USER = ConfigReader.get("valid.username");
-    private static final String VALID_PASS = ConfigReader.get("valid.password");
 
     @Test(priority = 1,
             description = "TC-Login-01 - Verify login with valid credentials")
     @Severity(SeverityLevel.CRITICAL)
     public void validLogin() {
-        login.login(VALID_USER, VALID_PASS);
-        Assert.assertEquals(login.getCurrentUrl(), INVENTORY_URL);
+        login.login(TestConstants.VALID_USER, TestConstants.VALID_PASS);
+        Assert.assertEquals(login.getCurrentUrl(), TestConstants.INVENTORY_URL);
     }
 
     @Test(priority = 2,
@@ -42,7 +35,7 @@ public class LoginTest extends BaseTest {
             description = "TC-Login-05 - Verify login with locked out user")
     @Severity(SeverityLevel.CRITICAL)
     public void lockedOutUser() {
-        login.login("locked_out_user", VALID_PASS);
+        login.login(TestConstants.LOCKED_OUT_USER, TestConstants.VALID_PASS);
         Assert.assertEquals(login.getErrorMessage(), TestConstants.LOCKED_OUT_MSG);
     }
 
@@ -50,7 +43,7 @@ public class LoginTest extends BaseTest {
             description = "TC-Login-06 - Verify that the password is masked")
     @Severity(SeverityLevel.CRITICAL)
     public void passwordIsMasked() {
-        login.typePassword(VALID_PASS);
+        login.typePassword(TestConstants.VALID_PASS);
         Assert.assertEquals(login.getPasswordFieldType(), TestConstants.PASSWORD_INPUT_TYPE);
     }
 
@@ -80,8 +73,8 @@ public class LoginTest extends BaseTest {
             dataProviderClass = LoginDataProvider.class)
     @Severity(SeverityLevel.NORMAL)
     public void loginWithOtherValidUsers(String tcId, String user) {
-        login.login(user, VALID_PASS);
-        Assert.assertEquals(login.getCurrentUrl(), INVENTORY_URL);
+        login.login(user, TestConstants.VALID_PASS);
+        Assert.assertEquals(login.getCurrentUrl(), TestConstants.INVENTORY_URL);
     }
 
     @Test(priority = 8,
@@ -89,18 +82,18 @@ public class LoginTest extends BaseTest {
                     + "using the browser back arrow after a successful login")
     @Severity(SeverityLevel.NORMAL)
     public void backButtonAfterLogin() {
-        login.login(VALID_USER, VALID_PASS);
+        login.login(TestConstants.VALID_USER, TestConstants.VALID_PASS);
         login.goBack();
-        Assert.assertEquals(login.getCurrentUrl(), INVENTORY_URL);
+        Assert.assertEquals(login.getCurrentUrl(), TestConstants.INVENTORY_URL);
     }
 
     @Test(priority = 9,
             description = "TC-Login-25 - Verify login by pressing the Enter key")
     @Severity(SeverityLevel.NORMAL)
     public void loginWithEnterKey() {
-        login.typeUsername(VALID_USER);
-        login.typePassword(VALID_PASS);
+        login.typeUsername(TestConstants.VALID_USER);
+        login.typePassword(TestConstants.VALID_PASS);
         login.pressEnter();
-        Assert.assertEquals(login.getCurrentUrl(), INVENTORY_URL);
+        Assert.assertEquals(login.getCurrentUrl(), TestConstants.INVENTORY_URL);
     }
 }

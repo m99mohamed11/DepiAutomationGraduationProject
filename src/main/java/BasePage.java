@@ -1,6 +1,7 @@
 import org.openqa.selenium.By;
 import org.openqa.selenium.Dimension;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -13,10 +14,12 @@ public class BasePage {
 
     protected WebDriver driver;
     protected WebDriverWait wait;
+    protected WebDriverWait shortWait;
 
     public BasePage(WebDriver driver) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.shortWait = new WebDriverWait(driver, Duration.ofSeconds(2));
     }
 
     protected WebElement find(By locator) {
@@ -37,6 +40,15 @@ public class BasePage {
             List<WebElement> elements = findAll(locator);
             return !elements.isEmpty() && find(locator).isDisplayed();
         } catch (Exception e) {
+            return false;
+        }
+    }
+
+    protected boolean isElementDisplayedQuickly(By locator) {
+        try {
+            shortWait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+            return true;
+        } catch (TimeoutException e) {
             return false;
         }
     }

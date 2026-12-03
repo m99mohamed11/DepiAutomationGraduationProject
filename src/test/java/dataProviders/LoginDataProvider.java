@@ -1,20 +1,17 @@
 package dataProviders;
 
 import org.testng.annotations.DataProvider;
-import utils.ConfigReader;
+import utils.TestConstants;
 
 public class LoginDataProvider {
-
-    private static final String VALID_USER = ConfigReader.get("valid.username");
-    private static final String VALID_PASS = ConfigReader.get("valid.password");
 
     @DataProvider(name = "invalidCredentials")
     public static Object[][] invalidCredentials() {
         return new Object[][]{
-                {"TC-Login-02", "wrong_user", VALID_PASS},
-                {"TC-Login-03", VALID_USER, "wrong_sauce"},
+                {"TC-Login-02", "wrong_user", TestConstants.VALID_PASS},
+                {"TC-Login-03", TestConstants.VALID_USER, "wrong_sauce"},
                 {"TC-Login-04", "wrong_user", "wrong_sauce"},
-                {"TC-Login-21", VALID_USER.toUpperCase(), VALID_PASS.toUpperCase()},
+                {"TC-Login-21", TestConstants.VALID_USER.toUpperCase(), TestConstants.VALID_PASS.toUpperCase()},
                 {"TC-Login-24", "' OR '1'='1", "' OR '1'='1"}
         };
     }
@@ -22,9 +19,9 @@ public class LoginDataProvider {
     @DataProvider(name = "otherValidUsers")
     public static Object[][] otherValidUsers() {
         return new Object[][]{
-                {"TC-Login-09", "problem_user"},
-                {"TC-Login-11", "error_user"},
-                {"TC-Login-12", "visual_user"}
+                {"TC-Login-09", TestConstants.PROBLEM_USER},
+                {"TC-Login-11", TestConstants.ERROR_USER},
+                {"TC-Login-12", TestConstants.VISUAL_USER}
         };
     }
 }

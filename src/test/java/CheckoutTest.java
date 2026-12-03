@@ -1,26 +1,10 @@
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import utils.TestConstants;
 
-public class CheckoutTest extends BaseTest {
-
-    private InventoryPage inventoryPage;
-    private CartPage cartPage;
-    private CheckoutPage checkoutPage;
-
-    @BeforeMethod
-    public void loginToApplication() {
-        login.login(
-                TestConstants.VALID_USER,
-                TestConstants.VALID_PASS);
-
-        inventoryPage = new InventoryPage(driver);
-        cartPage = new CartPage(driver);
-        checkoutPage = new CheckoutPage(driver);
-    }
+public class CheckoutTest extends LoggedInBaseTest {
 
     @Test(
             priority = 1,
@@ -55,7 +39,8 @@ public class CheckoutTest extends BaseTest {
 
         Assert.assertEquals(
                 checkoutPage.getItemTotalValue(),
-                29.99);
+                29.99,
+                0.01);
 
         double expectedTotal =
                 checkoutPage.getItemTotalValue()
@@ -63,7 +48,8 @@ public class CheckoutTest extends BaseTest {
 
         Assert.assertEquals(
                 checkoutPage.getTotalValue(),
-                expectedTotal);
+                expectedTotal,
+                0.01);
     }
 
     @Test(

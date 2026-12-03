@@ -1,45 +1,22 @@
 import dataProviders.InventoryDataProvider;
+import helpers.AssertionHelper;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import org.testng.Assert;
-import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import utils.TestConstants;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
-public class InventoryTest extends BaseTest {
-
-    @BeforeMethod
-    public void setUpInventoryTest() {
-        loginAsValidUser();
-    }
-
-    private <T extends Comparable<? super T>> void assertSortedOrder(
-            List<T> actual, boolean descending, String tcId) {
-        List<T> expected = new ArrayList<>(actual);
-        if (descending) {
-            expected.sort(Collections.reverseOrder());
-        } else {
-            Collections.sort(expected);
-        }
-        Assert.assertEquals(actual, expected, "Sorting mismatch in " + tcId);
-    }
-
-    private void assertInventoryLoadedWithExpectedCount(String message) {
-        Assert.assertTrue(inventoryPage.isInventoryDisplayed(), message);
-        Assert.assertEquals(inventoryPage.getProductsCount(), TestConstants.EXPECTED_PRODUCTS_COUNT, message);
-    }
-
-    //Layout,Products & Cart
+public class InventoryTest extends LoggedInBaseTest {
 
     @Test(priority = 1,
             description = "TC_INV_001 - Verify Inventory page layout is displayed correctly and contains 6 products")
     @Severity(SeverityLevel.CRITICAL)
     public void verifyInventoryLayoutAndProductsCount() {
-        assertInventoryLoadedWithExpectedCount("Inventory page or product count mismatch");
+        Assert.assertTrue(
+                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
+                "Inventory page or product count mismatch");
     }
 
     @Test(priority = 2,
@@ -68,19 +45,20 @@ public class InventoryTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyProductSorting(String tcId, String sortOption) {
         inventoryPage.sortByVisibleText(sortOption);
+        String message = "Sorting mismatch in " + tcId;
 
         switch (sortOption) {
             case "Name (A to Z)":
-                assertSortedOrder(inventoryPage.getProductNames(), false, tcId);
+                AssertionHelper.assertSorted(inventoryPage.getProductNames(), false, message);
                 break;
             case "Name (Z to A)":
-                assertSortedOrder(inventoryPage.getProductNames(), true, tcId);
+                AssertionHelper.assertSorted(inventoryPage.getProductNames(), true, message);
                 break;
             case "Price (low to high)":
-                assertSortedOrder(inventoryPage.getProductPricesAsDouble(), false, tcId);
+                AssertionHelper.assertSorted(inventoryPage.getProductPricesAsDouble(), false, message);
                 break;
             case "Price (high to low)":
-                assertSortedOrder(inventoryPage.getProductPricesAsDouble(), true, tcId);
+                AssertionHelper.assertSorted(inventoryPage.getProductPricesAsDouble(), true, message);
                 break;
             default:
                 Assert.fail("Unsupported sort option: " + sortOption);
@@ -184,7 +162,6 @@ public class InventoryTest extends BaseTest {
         Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.ABOUT_URL_PART));
     }
 
-    //Footer
 
     @Test(priority = 15,
             description = "TC_INV_105 - Verify footer section is displayed on the Inventory page")
@@ -207,7 +184,6 @@ public class InventoryTest extends BaseTest {
         Assert.assertEquals(inventoryPage.getFooterCopyrightText(), TestConstants.EXPECTED_FOOTER_COPYRIGHT);
     }
 
-    // Multi-user & Viewport Scenarios
 
     @Test(priority = 18,
             description = "TC_INV_042 (Problem User) - Verify sidebar menu opens and closes correctly for problem_user")
@@ -242,7 +218,9 @@ public class InventoryTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyInventoryLoadsForPerformanceGlitchUser() {
         loginAs(TestConstants.PERFORMANCE_USER, TestConstants.VALID_PASS);
-        assertInventoryLoadedWithExpectedCount("Failed to load Inventory for performance_glitch_user");
+        Assert.assertTrue(
+                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
+                "Failed to load Inventory for performance_glitch_user");
     }
 
     @Test(priority = 21,
@@ -252,7 +230,9 @@ public class InventoryTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyInventoryForSpecialUsers(String tcId, String username) {
         loginAs(username, TestConstants.VALID_PASS);
-        assertInventoryLoadedWithExpectedCount("Failed in " + tcId);
+        Assert.assertTrue(
+                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
+                "Failed in " + tcId);
     }
 
     @Test(priority = 22,
@@ -260,7 +240,9 @@ public class InventoryTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyMobileViewport375x667() {
         inventoryPage.setViewportSize(375, 667);
-        assertInventoryLoadedWithExpectedCount("Failed in mobile viewport 375x667");
+        Assert.assertTrue(
+                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
+                "Failed in mobile viewport 375x667");
     }
 
     @Test(priority = 23,
@@ -279,6 +261,8 @@ public class InventoryTest extends BaseTest {
     public void verifyMobileLayoutForVisualUser() {
         inventoryPage.setViewportSize(375, 667);
         loginAs(TestConstants.VISUAL_USER, TestConstants.VALID_PASS);
-        assertInventoryLoadedWithExpectedCount("Failed in mobile layout for visual_user");
+        Assert.assertTrue(
+                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
+                "Failed in mobile layout for visual_user");
     }
 }

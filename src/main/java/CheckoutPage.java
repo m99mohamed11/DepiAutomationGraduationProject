@@ -3,7 +3,6 @@ import org.openqa.selenium.WebDriver;
 
 public class CheckoutPage extends BasePage {
 
-    //Locators
 
     private final By firstNameField = By.id("first-name");
     private final By lastNameField = By.id("last-name");
@@ -26,7 +25,6 @@ public class CheckoutPage extends BasePage {
         super(driver);
     }
 
-    //Actions
 
     public void fillCustomerInformation(
             String firstName,
