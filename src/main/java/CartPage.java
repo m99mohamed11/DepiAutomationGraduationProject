@@ -1,6 +1,9 @@
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.testng.Assert;
+import utils.GeneralAssertions;
+import utils.TestConstants;
 
 public class CartPage extends BasePage {
 
@@ -73,5 +76,43 @@ public class CartPage extends BasePage {
             }
         }
         return false;
+    }
+
+    public void assertCartPageOpened() {
+        GeneralAssertions.assertUrlContains(getCurrentUrl(), TestConstants.CART_URL_PART);
+    }
+
+    public void assertCheckoutPageOpened() {
+        GeneralAssertions.assertUrlContains(getCurrentUrl(), TestConstants.CHECKOUT_STEP_ONE_URL_PART);
+    }
+
+    public void assertProductInCart(String productName) {
+        Assert.assertTrue(isProductInCart(productName));
+    }
+
+    public void assertProductNotInCart(String productName) {
+        Assert.assertFalse(isProductInCart(productName));
+    }
+
+    public void assertCartItemsCount(int expectedCount) {
+        Assert.assertEquals(getCartItemsCount(), expectedCount);
+    }
+
+    public void assertProductQuantity(String productName, String expectedQuantity) {
+        Assert.assertEquals(getProductQuantity(productName), expectedQuantity);
+    }
+
+    public void assertProductPrice(String productName, String expectedPrice) {
+        Assert.assertEquals(getProductPrice(productName), expectedPrice);
+    }
+
+    public void assertCheckoutButtonReady() {
+        Assert.assertTrue(isCheckoutButtonReady());
+    }
+
+    public void assertIncreaseQuantityButtonMissing() {
+        Assert.assertFalse(
+                isIncreaseQuantityButtonDisplayed(),
+                "Known Bug: Cart page does not display an increase quantity (+) button");
     }
 }

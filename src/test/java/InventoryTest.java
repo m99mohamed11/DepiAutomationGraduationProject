@@ -1,12 +1,8 @@
 import dataProviders.InventoryDataProvider;
-import helpers.AssertionHelper;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import org.testng.Assert;
 import org.testng.annotations.Test;
 import utils.TestConstants;
-
-import java.util.List;
 
 public class InventoryTest extends LoggedInBaseTest {
 
@@ -14,9 +10,7 @@ public class InventoryTest extends LoggedInBaseTest {
             description = "TC_INV_001 - Verify Inventory page layout is displayed correctly and contains 6 products")
     @Severity(SeverityLevel.CRITICAL)
     public void verifyInventoryLayoutAndProductsCount() {
-        Assert.assertTrue(
-                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
-                "Inventory page or product count mismatch");
+        inventoryPage.assertInventoryLoaded("Inventory page or product count mismatch");
     }
 
     @Test(priority = 2,
@@ -24,7 +18,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void addBackpackToCart() {
         inventoryPage.addProductToCartByName(TestConstants.BACKPACK_NAME);
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 1);
+        inventoryPage.assertCartBadgeCount(1);
     }
 
     @Test(priority = 3,
@@ -32,10 +26,10 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void removeBackpackFromCart() {
         inventoryPage.addProductToCartByName(TestConstants.BACKPACK_NAME);
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 1);
+        inventoryPage.assertCartBadgeCount(1);
 
         inventoryPage.removeProductFromCartByName(TestConstants.BACKPACK_NAME);
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 0);
+        inventoryPage.assertCartBadgeCount(0);
     }
 
     @Test(priority = 4,
@@ -45,24 +39,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyProductSorting(String tcId, String sortOption) {
         inventoryPage.sortByVisibleText(sortOption);
-        String message = "Sorting mismatch in " + tcId;
-
-        switch (sortOption) {
-            case "Name (A to Z)":
-                AssertionHelper.assertSorted(inventoryPage.getProductNames(), false, message);
-                break;
-            case "Name (Z to A)":
-                AssertionHelper.assertSorted(inventoryPage.getProductNames(), true, message);
-                break;
-            case "Price (low to high)":
-                AssertionHelper.assertSorted(inventoryPage.getProductPricesAsDouble(), false, message);
-                break;
-            case "Price (high to low)":
-                AssertionHelper.assertSorted(inventoryPage.getProductPricesAsDouble(), true, message);
-                break;
-            default:
-                Assert.fail("Unsupported sort option: " + sortOption);
-        }
+        inventoryPage.assertProductsSortedBy(sortOption, tcId);
     }
 
     @Test(priority = 5,
@@ -70,7 +47,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void openProductDetailsByTitle() {
         inventoryPage.openProductDetailsByTitle(TestConstants.BACKPACK_NAME);
-        Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.INVENTORY_ITEM_URL_PART));
+        inventoryPage.assertProductDetailsPageOpened();
     }
 
     @Test(priority = 6,
@@ -78,7 +55,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.MINOR)
     public void openProductDetailsByImage() {
         inventoryPage.clickProductImageByIndex(0);
-        Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.INVENTORY_ITEM_URL_PART));
+        inventoryPage.assertProductDetailsPageOpened();
     }
 
     @Test(priority = 7,
@@ -86,7 +63,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void navigateToCartPage() {
         inventoryPage.openCart();
-        Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.CART_URL_PART));
+        cartPage.assertCartPageOpened();
     }
 
     @Test(priority = 8,
@@ -95,18 +72,14 @@ public class InventoryTest extends LoggedInBaseTest {
     public void cartItemsPersistAfterRefresh() {
         inventoryPage.addProductToCartByName(TestConstants.BACKPACK_NAME);
         inventoryPage.refreshPage();
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 1);
+        inventoryPage.assertCartBadgeCount(1);
     }
 
     @Test(priority = 9,
             description = "TC_INV_039 - Verify all product prices are displayed in valid dollar currency format ($X.XX)")
     @Severity(SeverityLevel.MINOR)
     public void verifyPriceFormat() {
-        List<String> prices = inventoryPage.getProductPriceTexts();
-        Assert.assertFalse(prices.isEmpty());
-        for (String price : prices) {
-            Assert.assertTrue(price.matches("\\$\\d+\\.\\d{2}"), "Invalid price format: " + price);
-        }
+        inventoryPage.assertPricesFormat();
     }
 
     @Test(priority = 10,
@@ -115,7 +88,7 @@ public class InventoryTest extends LoggedInBaseTest {
     public void addMultipleProductsUpdatesBadge() {
         inventoryPage.addProductToCartByName(TestConstants.BACKPACK_NAME);
         inventoryPage.addProductToCartByName(TestConstants.BIKE_LIGHT_NAME);
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 2);
+        inventoryPage.assertCartBadgeCount(2);
     }
 
     @Test(priority = 11,
@@ -123,10 +96,10 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void openAndCloseSidebarMenu() {
         inventoryPage.openSidebarMenu();
-        Assert.assertFalse(inventoryPage.isSidebarHidden());
+        inventoryPage.assertSidebarOpen();
 
         inventoryPage.closeSidebarMenu();
-        Assert.assertTrue(inventoryPage.isSidebarHidden());
+        inventoryPage.assertSidebarClosed();
     }
 
     @Test(priority = 12,
@@ -134,11 +107,11 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void resetAppStateClearsCart() {
         inventoryPage.addProductToCartByName(TestConstants.BACKPACK_NAME);
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 1);
+        inventoryPage.assertCartBadgeCount(1);
 
         inventoryPage.openSidebarMenu();
         inventoryPage.clickResetAppState();
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 0);
+        inventoryPage.assertCartBadgeCount(0);
     }
 
     @Test(priority = 13,
@@ -147,10 +120,10 @@ public class InventoryTest extends LoggedInBaseTest {
     public void logoutAndPreventBackNavigation() {
         inventoryPage.openSidebarMenu();
         inventoryPage.clickLogout();
-        Assert.assertEquals(inventoryPage.getCurrentUrl(), TestConstants.BASE_URL);
+        inventoryPage.assertOnLoginPage();
 
         inventoryPage.goBack();
-        Assert.assertNotEquals(inventoryPage.getCurrentUrl(), TestConstants.INVENTORY_URL);
+        inventoryPage.assertNotOnInventoryPage();
     }
 
     @Test(priority = 14,
@@ -159,31 +132,29 @@ public class InventoryTest extends LoggedInBaseTest {
     public void aboutLinkRedirectsToSauceLabs() {
         inventoryPage.openSidebarMenu();
         inventoryPage.clickAbout();
-        Assert.assertTrue(inventoryPage.getCurrentUrl().contains(TestConstants.ABOUT_URL_PART));
+        inventoryPage.assertAboutPageOpened();
     }
-
 
     @Test(priority = 15,
             description = "TC_INV_105 - Verify footer section is displayed on the Inventory page")
     @Severity(SeverityLevel.MINOR)
     public void verifyFooterDisplayed() {
-        Assert.assertTrue(inventoryPage.isFooterDisplayed());
+        inventoryPage.assertFooterDisplayed();
     }
 
     @Test(priority = 16,
             description = "TC_INV_107 - Verify Twitter/X, Facebook, and LinkedIn social media icons are displayed in the footer")
     @Severity(SeverityLevel.MINOR)
     public void verifySocialMediaIconsInFooter() {
-        Assert.assertTrue(inventoryPage.areSocialIconsDisplayed());
+        inventoryPage.assertSocialIconsDisplayed();
     }
 
     @Test(priority = 17,
             description = "TC_INV_112 - Verify footer copyright text matches the expected text")
     @Severity(SeverityLevel.MINOR)
     public void verifyFooterCopyrightText() {
-        Assert.assertEquals(inventoryPage.getFooterCopyrightText(), TestConstants.EXPECTED_FOOTER_COPYRIGHT);
+        inventoryPage.assertFooterCopyright();
     }
-
 
     @Test(priority = 18,
             description = "TC_INV_042 (Problem User) - Verify sidebar menu opens and closes correctly for problem_user")
@@ -191,10 +162,10 @@ public class InventoryTest extends LoggedInBaseTest {
     public void sidebarForProblemUser() {
         loginAs(TestConstants.PROBLEM_USER, TestConstants.VALID_PASS);
         inventoryPage.openSidebarMenu();
-        Assert.assertFalse(inventoryPage.isSidebarHidden());
+        inventoryPage.assertSidebarOpen();
 
         inventoryPage.closeSidebarMenu();
-        Assert.assertTrue(inventoryPage.isSidebarHidden());
+        inventoryPage.assertSidebarClosed();
     }
 
     @Test(priority = 19,
@@ -202,15 +173,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyProductImagesForProblemUser() {
         loginAs(TestConstants.PROBLEM_USER, TestConstants.VALID_PASS);
-        List<String> srcs = inventoryPage.getProductImageSrcs();
-
-        Assert.assertEquals(srcs.size(), TestConstants.EXPECTED_PRODUCTS_COUNT, "Product images count mismatch");
-
-        for (String src : srcs) {
-            Assert.assertNotNull(src, "Image src is null");
-            Assert.assertFalse(src.isBlank(), "Image src is blank");
-            Assert.assertFalse(src.contains("404"), "Product image is broken/404: " + src);
-        }
+        inventoryPage.assertProductImagesLoaded();
     }
 
     @Test(priority = 20,
@@ -218,9 +181,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyInventoryLoadsForPerformanceGlitchUser() {
         loginAs(TestConstants.PERFORMANCE_USER, TestConstants.VALID_PASS);
-        Assert.assertTrue(
-                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
-                "Failed to load Inventory for performance_glitch_user");
+        inventoryPage.assertInventoryLoaded("Failed to load Inventory for performance_glitch_user");
     }
 
     @Test(priority = 21,
@@ -230,9 +191,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyInventoryForSpecialUsers(String tcId, String username) {
         loginAs(username, TestConstants.VALID_PASS);
-        Assert.assertTrue(
-                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
-                "Failed in " + tcId);
+        inventoryPage.assertInventoryLoaded("Failed in " + tcId);
     }
 
     @Test(priority = 22,
@@ -240,9 +199,7 @@ public class InventoryTest extends LoggedInBaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void verifyMobileViewport375x667() {
         inventoryPage.setViewportSize(375, 667);
-        Assert.assertTrue(
-                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
-                "Failed in mobile viewport 375x667");
+        inventoryPage.assertInventoryLoaded("Failed in mobile viewport 375x667");
     }
 
     @Test(priority = 23,
@@ -252,7 +209,7 @@ public class InventoryTest extends LoggedInBaseTest {
         loginAs(TestConstants.PROBLEM_USER, TestConstants.VALID_PASS);
         inventoryPage.addProductToCartByName(TestConstants.BACKPACK_NAME);
         inventoryPage.refreshPage();
-        Assert.assertEquals(inventoryPage.getCartBadgeCount(), 1);
+        inventoryPage.assertCartBadgeCount(1);
     }
 
     @Test(priority = 24,
@@ -261,8 +218,6 @@ public class InventoryTest extends LoggedInBaseTest {
     public void verifyMobileLayoutForVisualUser() {
         inventoryPage.setViewportSize(375, 667);
         loginAs(TestConstants.VISUAL_USER, TestConstants.VALID_PASS);
-        Assert.assertTrue(
-                inventoryPage.isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT),
-                "Failed in mobile layout for visual_user");
+        inventoryPage.assertInventoryLoaded("Failed in mobile layout for visual_user");
     }
 }

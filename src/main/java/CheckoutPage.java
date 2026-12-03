@@ -1,8 +1,9 @@
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
+import org.testng.Assert;
+import utils.GeneralAssertions;
 
 public class CheckoutPage extends BasePage {
-
 
     private final By firstNameField = By.id("first-name");
     private final By lastNameField = By.id("last-name");
@@ -24,7 +25,6 @@ public class CheckoutPage extends BasePage {
     public CheckoutPage(WebDriver driver) {
         super(driver);
     }
-
 
     public void fillCustomerInformation(
             String firstName,
@@ -88,5 +88,38 @@ public class CheckoutPage extends BasePage {
 
     public boolean isBackHomeDisplayed() {
         return isElementDisplayed(backHomeButton);
+    }
+
+    public void assertProductName(String expectedName) {
+        Assert.assertEquals(getProductName(), expectedName);
+    }
+
+    public void assertProductPrice(String expectedPrice) {
+        Assert.assertEquals(getProductPrice(), expectedPrice);
+    }
+
+    public void assertQuantity(String expectedQuantity) {
+        Assert.assertEquals(getQuantity(), expectedQuantity);
+    }
+
+    public void assertItemTotal(double expectedItemTotal) {
+        GeneralAssertions.assertAmountEquals(getItemTotalValue(), expectedItemTotal);
+    }
+
+    public void assertTotalEqualsItemTotalPlusTax() {
+        double expectedTotal = getItemTotalValue() + getTaxValue();
+        GeneralAssertions.assertAmountEquals(getTotalValue(), expectedTotal);
+    }
+
+    public void assertErrorMessage(String expectedMessage) {
+        Assert.assertEquals(getErrorMessage(), expectedMessage);
+    }
+
+    public void assertSuccessMessage(String expectedMessage) {
+        Assert.assertEquals(getSuccessMessage(), expectedMessage);
+    }
+
+    public void assertBackHomeButtonDisplayed() {
+        Assert.assertTrue(isBackHomeDisplayed());
     }
 }

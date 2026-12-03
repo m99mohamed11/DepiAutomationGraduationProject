@@ -1,6 +1,5 @@
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import org.testng.Assert;
 import org.testng.annotations.Test;
 import utils.TestConstants;
 
@@ -25,31 +24,11 @@ public class CheckoutTest extends LoggedInBaseTest {
 
         checkoutPage.clickContinue();
 
-        Assert.assertEquals(
-                checkoutPage.getProductName(),
-                TestConstants.BACKPACK_NAME);
-
-        Assert.assertEquals(
-                checkoutPage.getProductPrice(),
-                TestConstants.BACKPACK_PRICE);
-
-        Assert.assertEquals(
-                checkoutPage.getQuantity(),
-                TestConstants.BACKPACK_QUANTITY);
-
-        Assert.assertEquals(
-                checkoutPage.getItemTotalValue(),
-                29.99,
-                0.01);
-
-        double expectedTotal =
-                checkoutPage.getItemTotalValue()
-                        + checkoutPage.getTaxValue();
-
-        Assert.assertEquals(
-                checkoutPage.getTotalValue(),
-                expectedTotal,
-                0.01);
+        checkoutPage.assertProductName(TestConstants.BACKPACK_NAME);
+        checkoutPage.assertProductPrice(TestConstants.BACKPACK_PRICE);
+        checkoutPage.assertQuantity(TestConstants.BACKPACK_QUANTITY);
+        checkoutPage.assertItemTotal(29.99);
+        checkoutPage.assertTotalEqualsItemTotalPlusTax();
     }
 
     @Test(
@@ -68,9 +47,7 @@ public class CheckoutTest extends LoggedInBaseTest {
 
         checkoutPage.clickContinue();
 
-        Assert.assertEquals(
-                checkoutPage.getErrorMessage(),
-                TestConstants.FIRST_NAME_REQUIRED_ERROR);
+        checkoutPage.assertErrorMessage(TestConstants.FIRST_NAME_REQUIRED_ERROR);
     }
 
     @Test(
@@ -96,11 +73,7 @@ public class CheckoutTest extends LoggedInBaseTest {
 
         checkoutPage.clickFinish();
 
-        Assert.assertEquals(
-                checkoutPage.getSuccessMessage(),
-                TestConstants.ORDER_SUCCESS_MESSAGE);
-
-        Assert.assertTrue(
-                checkoutPage.isBackHomeDisplayed());
+        checkoutPage.assertSuccessMessage(TestConstants.ORDER_SUCCESS_MESSAGE);
+        checkoutPage.assertBackHomeButtonDisplayed();
     }
 }

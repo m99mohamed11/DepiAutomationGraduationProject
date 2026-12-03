@@ -30,6 +30,7 @@ public class BaseTest {
             driver.get(TestConstants.BASE_URL);
         }
         login.login(username, password);
+        inventoryPage.waitUntilLoaded();
     }
 
     protected void loginAsValidUser() {

@@ -2,6 +2,11 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.Select;
+import org.testng.Assert;
+import utils.GeneralAssertions;
+import utils.TestConstants;
+import utils.WaitUtils;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +46,10 @@ public class InventoryPage extends BasePage {
 
     private String toSlug(String productName) {
         return productName.toLowerCase().replace(" ", "-");
+    }
+
+    public void waitUntilLoaded() {
+        WaitUtils.waitForVisibility(driver, inventoryContainer);
     }
 
     public boolean isInventoryDisplayed() {
@@ -191,5 +200,94 @@ public class InventoryPage extends BasePage {
 
     public String getFooterCopyrightText() {
         return getText(footerCopy).trim();
+    }
+
+    public void assertInventoryLoaded(String message) {
+        Assert.assertTrue(isLoadedWithProducts(TestConstants.EXPECTED_PRODUCTS_COUNT), message);
+    }
+
+    public void assertProductsSortedBy(String sortOption, String tcId) {
+        String message = "Sorting mismatch in " + tcId;
+
+        switch (sortOption) {
+            case "Name (A to Z)":
+                GeneralAssertions.assertSorted(getProductNames(), false, message);
+                break;
+            case "Name (Z to A)":
+                GeneralAssertions.assertSorted(getProductNames(), true, message);
+                break;
+            case "Price (low to high)":
+                GeneralAssertions.assertSorted(getProductPricesAsDouble(), false, message);
+                break;
+            case "Price (high to low)":
+                GeneralAssertions.assertSorted(getProductPricesAsDouble(), true, message);
+                break;
+            default:
+                Assert.fail("Unsupported sort option: " + sortOption);
+        }
+    }
+
+    public void assertPricesFormat() {
+        List<String> prices = getProductPriceTexts();
+        Assert.assertFalse(prices.isEmpty());
+        for (String price : prices) {
+            Assert.assertTrue(price.matches("\\$\\d+\\.\\d{2}"), "Invalid price format: " + price);
+        }
+    }
+
+    public void assertProductImagesLoaded() {
+        List<String> srcs = getProductImageSrcs();
+
+        Assert.assertEquals(srcs.size(), TestConstants.EXPECTED_PRODUCTS_COUNT, "Product images count mismatch");
+
+        for (String src : srcs) {
+            Assert.assertNotNull(src, "Image src is null");
+            Assert.assertFalse(src.isBlank(), "Image src is blank");
+            Assert.assertFalse(src.contains("404"), "Product image is broken/404: " + src);
+        }
+    }
+
+    public void assertCartBadgeCount(int expectedCount) {
+        Assert.assertEquals(getCartBadgeCount(), expectedCount);
+    }
+
+    public void assertProductDetailsPageOpened() {
+        GeneralAssertions.assertUrlContains(getCurrentUrl(), TestConstants.INVENTORY_ITEM_URL_PART);
+    }
+
+    public void assertDetailsRemoveButtonDisplayed() {
+        Assert.assertTrue(isDetailsRemoveButtonDisplayed());
+    }
+
+    public void assertSidebarOpen() {
+        Assert.assertFalse(isSidebarHidden());
+    }
+
+    public void assertSidebarClosed() {
+        Assert.assertTrue(isSidebarHidden());
+    }
+
+    public void assertOnLoginPage() {
+        GeneralAssertions.assertUrlEquals(getCurrentUrl(), TestConstants.BASE_URL);
+    }
+
+    public void assertNotOnInventoryPage() {
+        GeneralAssertions.assertUrlNotEquals(getCurrentUrl(), TestConstants.INVENTORY_URL);
+    }
+
+    public void assertAboutPageOpened() {
+        GeneralAssertions.assertUrlContains(getCurrentUrl(), TestConstants.ABOUT_URL_PART);
+    }
+
+    public void assertFooterDisplayed() {
+        Assert.assertTrue(isFooterDisplayed());
+    }
+
+    public void assertSocialIconsDisplayed() {
+        Assert.assertTrue(areSocialIconsDisplayed());
+    }
+
+    public void assertFooterCopyright() {
+        Assert.assertEquals(getFooterCopyrightText(), TestConstants.EXPECTED_FOOTER_COPYRIGHT);
     }
 }

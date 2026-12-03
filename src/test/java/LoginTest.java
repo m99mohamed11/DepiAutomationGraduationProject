@@ -1,9 +1,7 @@
 import dataProviders.LoginDataProvider;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-import org.testng.Assert;
 import org.testng.annotations.Test;
-import org.testng.asserts.SoftAssert;
 import utils.TestConstants;
 
 public class LoginTest extends BaseTest {
@@ -13,7 +11,7 @@ public class LoginTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void validLogin() {
         login.login(TestConstants.VALID_USER, TestConstants.VALID_PASS);
-        Assert.assertEquals(login.getCurrentUrl(), TestConstants.INVENTORY_URL);
+        login.assertOnInventoryPage();
     }
 
     @Test(priority = 2,
@@ -28,7 +26,7 @@ public class LoginTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void loginWithInvalidCredentials(String tcId, String user, String pass) {
         login.login(user, pass);
-        Assert.assertEquals(login.getErrorMessage(), TestConstants.INVALID_CREDENTIALS_MSG);
+        login.assertInvalidCredentialsError();
     }
 
     @Test(priority = 3,
@@ -36,7 +34,7 @@ public class LoginTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void lockedOutUser() {
         login.login(TestConstants.LOCKED_OUT_USER, TestConstants.VALID_PASS);
-        Assert.assertEquals(login.getErrorMessage(), TestConstants.LOCKED_OUT_MSG);
+        login.assertLockedOutError();
     }
 
     @Test(priority = 4,
@@ -44,17 +42,14 @@ public class LoginTest extends BaseTest {
     @Severity(SeverityLevel.CRITICAL)
     public void passwordIsMasked() {
         login.typePassword(TestConstants.VALID_PASS);
-        Assert.assertEquals(login.getPasswordFieldType(), TestConstants.PASSWORD_INPUT_TYPE);
+        login.assertPasswordIsMasked();
     }
 
     @Test(priority = 5,
             description = "TC-Login-07 - Verify that placeholder texts Username and Password are clearly visible")
     @Severity(SeverityLevel.MINOR)
     public void placeholdersAreVisible() {
-        SoftAssert soft = new SoftAssert();
-        soft.assertEquals(login.getUsernamePlaceholder(), TestConstants.USERNAME_PLACEHOLDER);
-        soft.assertEquals(login.getPasswordPlaceholder(), TestConstants.PASSWORD_PLACEHOLDER);
-        soft.assertAll();
+        login.assertPlaceholders();
     }
 
     @Test(priority = 6,
@@ -62,7 +57,7 @@ public class LoginTest extends BaseTest {
     @Severity(SeverityLevel.MINOR)
     public void emptyFields() {
         login.clickLogin();
-        Assert.assertEquals(login.getErrorMessage(), TestConstants.EMPTY_FIELDS_MSG);
+        login.assertEmptyFieldsError();
     }
 
     @Test(priority = 7,
@@ -74,7 +69,7 @@ public class LoginTest extends BaseTest {
     @Severity(SeverityLevel.NORMAL)
     public void loginWithOtherValidUsers(String tcId, String user) {
         login.login(user, TestConstants.VALID_PASS);
-        Assert.assertEquals(login.getCurrentUrl(), TestConstants.INVENTORY_URL);
+        login.assertOnInventoryPage();
     }
 
     @Test(priority = 8,
@@ -84,7 +79,7 @@ public class LoginTest extends BaseTest {
     public void backButtonAfterLogin() {
         login.login(TestConstants.VALID_USER, TestConstants.VALID_PASS);
         login.goBack();
-        Assert.assertEquals(login.getCurrentUrl(), TestConstants.INVENTORY_URL);
+        login.assertOnInventoryPage();
     }
 
     @Test(priority = 9,
@@ -94,6 +89,6 @@ public class LoginTest extends BaseTest {
         login.typeUsername(TestConstants.VALID_USER);
         login.typePassword(TestConstants.VALID_PASS);
         login.pressEnter();
-        Assert.assertEquals(login.getCurrentUrl(), TestConstants.INVENTORY_URL);
+        login.assertOnInventoryPage();
     }
 }
