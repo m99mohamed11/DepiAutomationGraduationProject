@@ -113,6 +113,6 @@ public class CartPage extends BasePage {
     public void assertIncreaseQuantityButtonMissing() {
         Assert.assertFalse(
                 isIncreaseQuantityButtonDisplayed(),
-                "Known Bug: Cart page does not display an increase quantity (+) button");
+                "Cart page does not display an increase quantity (+) button");
     }
 }
